@@ -221,24 +221,18 @@ await db_manager.execute(
 )
 
 # ❌ WRONG - SQL injection risk
-await db_manager.execute(
-    f"INSERT INTO webhooks (delivery_id) VALUES ('{delivery_id}')"
-)
+await db_manager.execute(f"INSERT INTO webhooks (delivery_id) VALUES ('{delivery_id}')")
 ```
 
 ### Type Hints
 
 ```python
 # ✅ CORRECT - Complete type hints
-async def get_metrics(
-    start_time: datetime | None = None,
-    end_time: datetime | None = None
-) -> list[dict[str, Any]]:
-    ...
+async def get_metrics(start_time: datetime | None = None, end_time: datetime | None = None) -> list[dict[str, Any]]: ...
+
 
 # ❌ WRONG - No types
-async def get_metrics(start_time, end_time):
-    ...
+async def get_metrics(start_time, end_time): ...
 ```
 
 ### Anti-Defensive Programming
@@ -261,9 +255,11 @@ async def get_metrics(start_time, end_time):
 def __init__(self, config: MetricsConfig):
     self.config = config
 
+
 def method(self):
     if self.config:  # VIOLATION - config always exists
         value = self.config.database.host
+
 
 # ✅ CORRECT - No check
 def method(self):
@@ -425,6 +421,7 @@ Use mocking for database and external services:
 
 ```python
 from unittest.mock import AsyncMock, patch
+
 
 @pytest.mark.asyncio
 async def test_track_webhook_event():
