@@ -238,19 +238,13 @@ count = await db_manager.fetchval(
 
 ```python
 # ❌ WRONG - SQL injection vulnerability
-await db_manager.execute(
-    f"INSERT INTO webhooks (delivery_id) VALUES ('{delivery_id}')"
-)
+await db_manager.execute(f"INSERT INTO webhooks (delivery_id) VALUES ('{delivery_id}')")
 
 # ❌ WRONG - String formatting
-await db_manager.execute(
-    "SELECT * FROM webhooks WHERE repository = '%s'" % repository
-)
+await db_manager.execute("SELECT * FROM webhooks WHERE repository = '%s'" % repository)
 
 # ❌ WRONG - f-string interpolation
-await db_manager.fetch(
-    f"SELECT * FROM webhooks WHERE created_at > '{start_time}'"
-)
+await db_manager.fetch(f"SELECT * FROM webhooks WHERE created_at > '{start_time}'")
 ```
 
 ### Type Hints
@@ -262,6 +256,7 @@ All functions must have complete type hints. This is enforced by mypy in strict 
 ```python
 from typing import Any
 from datetime import datetime
+
 
 # ✅ CORRECT - Full type hints
 async def track_webhook_event(
@@ -281,6 +276,7 @@ async def track_webhook_event(
         timestamp,
     )
 
+
 # ✅ CORRECT - Return type annotation
 async def get_webhook_count(repository: str) -> int:
     """Get total webhook count for repository."""
@@ -289,6 +285,7 @@ async def get_webhook_count(repository: str) -> int:
         repository,
     )
     return count or 0
+
 
 # ✅ CORRECT - Optional parameters
 async def get_metrics(
@@ -317,9 +314,11 @@ async def get_metrics(
 async def track_webhook_event(delivery_id, repository, event_type, payload):
     await db_manager.execute(...)
 
+
 # ❌ WRONG - Missing return type
 async def get_webhook_count(repository: str):
     return await db_manager.fetchval(...)
+
 
 # ❌ WRONG - Using Any everywhere
 async def get_metrics(start_time: Any, end_time: Any) -> Any:
@@ -339,12 +338,14 @@ async def get_webhook_events() -> list[dict[str, Any]]:
     rows = await db_manager.fetch("SELECT * FROM webhooks")
     return [dict(row) for row in rows]
 
+
 # ✅ CORRECT - Async API endpoint
 @router.get("/api/metrics/webhooks")
 async def webhooks_endpoint() -> dict[str, Any]:
     """Get webhook events."""
     events = await get_webhook_events()
     return {"events": events}
+
 
 # ✅ CORRECT - Async with multiple operations
 async def process_webhook(delivery_id: str, payload: dict[str, Any]) -> None:
@@ -361,6 +362,7 @@ async def process_webhook(delivery_id: str, payload: dict[str, Any]) -> None:
 def get_webhook_events() -> list[dict[str, Any]]:
     rows = sync_db.execute("SELECT * FROM webhooks")  # Blocks!
     return rows
+
 
 # ❌ WRONG - Mixing sync/async incorrectly
 async def process_webhook(delivery_id: str, payload: dict[str, Any]) -> None:
@@ -380,6 +382,7 @@ from simple_logger.logger import get_logger
 # Module-level logger with descriptive name
 LOGGER = get_logger(name="backend.metrics_tracker")
 
+
 async def track_webhook(delivery_id: str, repository: str) -> None:
     """Track webhook event."""
     LOGGER.debug(f"Tracking webhook: {delivery_id} for {repository}")
@@ -391,11 +394,12 @@ async def track_webhook(delivery_id: str, repository: str) -> None:
         LOGGER.exception(f"Failed to track webhook {delivery_id}: {error}")
         raise
 
+
 # Use appropriate log levels
-LOGGER.debug("Detailed technical information")    # Development debugging
-LOGGER.info("General information")                 # Normal operations
-LOGGER.warning("Warning that needs attention")     # Potential issues
-LOGGER.exception("Error with full traceback")      # For exceptions in except blocks
+LOGGER.debug("Detailed technical information")  # Development debugging
+LOGGER.info("General information")  # Normal operations
+LOGGER.warning("Warning that needs attention")  # Potential issues
+LOGGER.exception("Error with full traceback")  # For exceptions in except blocks
 ```
 
 #### Log Level Guidelines
@@ -425,10 +429,12 @@ router = APIRouter()
 # Module-level database manager (set during app startup)
 db_manager: DatabaseManager
 
+
 async def set_db_manager(manager: DatabaseManager) -> None:
     """Set database manager for this module."""
     global db_manager
     db_manager = manager
+
 
 @router.get("/api/metrics/my-endpoint")
 async def my_endpoint(
@@ -478,6 +484,7 @@ Create tests in `tests/test_my_endpoint.py`:
 ```python
 import pytest
 from unittest.mock import AsyncMock, patch
+
 
 @pytest.mark.asyncio
 async def test_my_endpoint(client):
@@ -674,16 +681,17 @@ def test_webhook_endpoint_validates_signature():
     """Test webhook endpoint validates HMAC signature."""
     ...
 
+
 def test_webhook_endpoint_rejects_invalid_ip():
     """Test webhook endpoint rejects requests from invalid IPs."""
     ...
 
-# ❌ WRONG - Generic names
-def test_webhook_1():
-    ...
 
-def test_webhook_additional():
-    ...
+# ❌ WRONG - Generic names
+def test_webhook_1(): ...
+
+
+def test_webhook_additional(): ...
 ```
 
 ### Mocking Pattern
@@ -692,6 +700,7 @@ def test_webhook_additional():
 
 ```python
 from unittest.mock import AsyncMock, patch
+
 
 @pytest.mark.asyncio
 async def test_track_webhook():
@@ -713,6 +722,7 @@ async def test_track_webhook():
 
 ```python
 from unittest.mock import Mock
+
 
 @pytest.fixture
 def mock_config():
@@ -744,6 +754,7 @@ def mock_config():
 ```python
 import pytest
 from playwright.async_api import Page, expect
+
 
 @pytest.mark.ui
 async def test_dashboard_loads(page: Page):
@@ -886,6 +897,7 @@ uv run alembic heads
 def __init__(self, config: MetricsConfig, logger: logging.Logger):
     self.config = config
 
+
 def some_method(self):
     if self.config:  # Unnecessary check
         value = self.config.database.host
@@ -897,6 +909,7 @@ def some_method(self):
 # ✅ CORRECT - No defensive check needed
 def __init__(self, config: MetricsConfig, logger: logging.Logger):
     self.config = config
+
 
 def some_method(self):
     value = self.config.database.host  # Fail-fast if None
@@ -911,6 +924,7 @@ def some_method(self):
 def get_repository_name(self) -> str:
     return self.repository or ""  # Fake empty string
 
+
 def get_webhook_count(self) -> int:
     return self.count or 0  # Fake zero when should fail
 ```
@@ -923,6 +937,7 @@ def get_repository_name(self) -> str:
     if not self.repository:
         raise ValueError("Repository name not available")
     return self.repository
+
 
 def get_webhook_count(self) -> int:
     if self.count is None:
@@ -975,6 +990,7 @@ async def get_contributors():
         repository,
     )
 
+
 # In user_prs.py:
 async def get_users():
     rows = await db_manager.fetch(
@@ -1001,6 +1017,7 @@ async def get_pr_creators(
 
     rows = await db_manager.fetch(query, *params)
     return [row["author"] for row in rows]
+
 
 # Use in both files:
 from backend.utils.contributor_queries import get_pr_creators

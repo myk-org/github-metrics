@@ -94,6 +94,7 @@ def browser_context_args() -> dict[str, Any]:
         "accept_downloads": False,
     }
 
+
 @pytest.fixture(scope="session")
 def browser_type_launch_args() -> dict[str, Any]:
     """Configure Playwright browser launch arguments."""
